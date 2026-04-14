@@ -1,0 +1,66 @@
+# ============================================================
+# FILE: docker-compose.yml
+# PURPOSE: Run the full application stack with one command
+#
+# WHAT: docker-compose lets you define and run multi-container
+#       Docker applications. Here we run 3 services together:
+#       1. The FastAPI prediction API
+#       2. PostgreSQL database
+#       3. MLflow tracking server
+#
+# INTERVIEW: 'I used docker-compose to orchestrate the full
+#             stack — API, database, and MLflow server — so
+#             the entire system can be launched with a single
+#             command: docker-compose up. This is a real-world
+#             microservices pattern used in production ML systems.'
+# ============================================================
+
+version: "3.8"
+
+services:
+
+  # --------------------------------------------------------
+  # SERVICE 1: FastAPI Prediction API
+  # --------------------------------------------------------
+  api:
+    build: .
+    ports:
+      - "8000:8000"          # localhost:8000 → container:8000
+    environment:
+      - DB_HOST=postgres      # use service name, not localhost
+      - DB_PORT=5432
+      - DB_NAME=churn_db
+      - DB_USER=postgres
+      - DB_PASSWORD=password
+    depends_on:
+      - postgres              # start postgres before API
+    volumes:
+      - ./models:/app/models  # mount models folder
+
+  # --------------------------------------------------------
+  # SERVICE 2: PostgreSQL Database
+  # --------------------------------------------------------
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: churn_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # persist data
+
+  # --------------------------------------------------------
+  # SERVICE 3: MLflow Tracking Server
+  # --------------------------------------------------------
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    ports:
+      - "5000:5000"
+    command: mlflow server --host 0.0.0.0 --port 5000
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+
+volumes:
+  postgres_data:

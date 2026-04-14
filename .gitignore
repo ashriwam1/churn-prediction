@@ -1,0 +1,47 @@
+# Virtual environment - NEVER upload
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Data files (too large for GitHub)
+data/*.csv
+data/*.xlsx
+data/*.parquet
+
+# Trained model files (too large)
+models/*.pkl
+models/*.h5
+models/*.pth
+
+# Environment variables (passwords, API keys)
+.env
+*.env
+
+# MLflow experiment runs
+mlruns/
+mlartifacts/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+
+# Docker volumes
+postgres_data/
+
+# Output plots (generated files)
+outputs/
